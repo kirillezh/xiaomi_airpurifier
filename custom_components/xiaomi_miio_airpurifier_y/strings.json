@@ -19,6 +19,110 @@
       }
     }
   },
+  "entity": {
+    "binary_sensor": {
+      "lid_opened": {
+        "name": "Lid opened"
+      },
+      "no_water": {
+        "name": "Water shortage"
+      },
+      "tank_full": {
+        "name": "Water tank full"
+      },
+      "water_tank_detached": {
+        "name": "Water tank detached"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Reset filter"
+      }
+    },
+    "number": {
+      "fan_level": {
+        "name": "Fan level"
+      },
+      "favorite_level": {
+        "name": "Favorite level"
+      },
+      "motor_speed": {
+        "name": "Motor speed"
+      },
+      "volume": {
+        "name": "Volume"
+      }
+    },
+    "select": {
+      "led_brightness": {
+        "name": "LED brightness"
+      }
+    },
+    "sensor": {
+      "aqi": {
+        "name": "PM2.5"
+      },
+      "co2": {
+        "name": "CO2"
+      },
+      "filter_hours_used": {
+        "name": "Filter hours used"
+      },
+      "filter_life_remaining": {
+        "name": "Filter life remaining"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "illuminance": {
+        "name": "Illuminance"
+      },
+      "motor_speed": {
+        "name": "Motor speed"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "use_time": {
+        "name": "Use time"
+      },
+      "water_level": {
+        "name": "Water level"
+      }
+    },
+    "switch": {
+      "auto_detect": {
+        "name": "Auto detect"
+      },
+      "buzzer": {
+        "name": "Buzzer"
+      },
+      "child_lock": {
+        "name": "Child lock"
+      },
+      "clean_mode": {
+        "name": "Clean mode"
+      },
+      "display": {
+        "name": "Display"
+      },
+      "dry": {
+        "name": "Dry mode"
+      },
+      "learn_mode": {
+        "name": "Learn mode"
+      },
+      "led": {
+        "name": "LED"
+      },
+      "ptc": {
+        "name": "PTC heater"
+      },
+      "wet_protection": {
+        "name": "Wet protection"
+      }
+    }
+  },
   "options": {
     "error": {
       "invalid_token": "Token must be a 32-character hexadecimal string."

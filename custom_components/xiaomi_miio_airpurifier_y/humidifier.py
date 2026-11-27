@@ -15,6 +15,7 @@ from homeassistant.components.humidifier import (
 from homeassistant.const import ATTR_MODE, CONF_HOST, CONF_NAME, CONF_TOKEN
 from homeassistant.exceptions import PlatformNotReady
 import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.device_registry import DeviceInfo
 from miio import (  # pylint: disable=import-error
     AirDehumidifier,
     AirHumidifier,
@@ -226,6 +227,45 @@ AVAILABLE_ATTRIBUTES_AIRDEHUMIDIFIER = {
 }
 
 SUCCESS = ["ok"]
+RESERVED_HUMIDIFIER_ATTRS = {ATTR_HUMIDITY, ATTR_MODE, ATTR_TARGET_HUMIDITY}
+
+
+def _create_humidifier_entity(
+    name: str,
+    device: Any,
+    model: str,
+    unique_id: str | None,
+    coordinator: Any = None,
+) -> XiaomiHumidifierEntity | None:
+    """Create the appropriate XiaomiHumidifierEntity subclass for the model."""
+    if model in HUMIDIFIER_MIOT:
+        return XiaomiAirHumidifierMiotEntity(
+            name, device, model, unique_id, coordinator
+        )
+    if model.startswith("zhimi.humidifier."):
+        return XiaomiAirHumidifierEntity(name, device, model, unique_id, coordinator)
+    if model in [
+        MODEL_AIRHUMIDIFIER_MJJSQ,
+        MODEL_AIRHUMIDIFIER_JSQ,
+        MODEL_AIRHUMIDIFIER_JSQ1,
+    ]:
+        return XiaomiAirHumidifierMjjsqEntity(
+            name, device, model, unique_id, coordinator
+        )
+    if model in [
+        MODEL_AIRHUMIDIFIER_JSQ2W,
+        MODEL_AIRHUMIDIFIER_JSQ3,
+        MODEL_AIRHUMIDIFIER_JSQ5,
+        MODEL_AIRHUMIDIFIER_JSQS,
+    ]:
+        return XiaomiAirHumidifierJsqsEntity(
+            name, device, model, unique_id, coordinator
+        )
+    if model == MODEL_AIRHUMIDIFIER_JSQ001:
+        return XiaomiAirHumidifierJsqEntity(name, device, model, unique_id, coordinator)
+    if model.startswith("nwt.derh."):
+        return XiaomiAirDehumidifierEntity(name, device, model, unique_id, coordinator)
+    return None
 
 
 async def async_setup_entry(
@@ -234,14 +274,25 @@ async def async_setup_entry(
     async_add_entities: Any,
 ) -> None:
     """Set up the miio humidifier device from a config entry."""
-    config: dict[str, Any] = {**entry.data, **entry.options}
-    config.setdefault(CONF_NAME, DEFAULT_NAME)
-    await async_setup_platform(
-        hass,
-        config,
-        async_add_entities,
-        discovery_info={"unique_id": entry.unique_id},
+    if DATA_KEY not in hass.data:
+        hass.data[DATA_KEY] = {}
+
+    entry_data = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry_data["coordinator"]
+    host = entry_data["host"]
+
+    entity = _create_humidifier_entity(
+        coordinator.device_name,
+        coordinator.device,
+        coordinator.model,
+        coordinator.unique_id,
+        coordinator=coordinator,
     )
+    if entity is None:
+        return
+
+    hass.data[DATA_KEY][host] = entity
+    async_add_entities([entity])
 
 
 async def async_setup_platform(
@@ -279,34 +330,28 @@ async def async_setup_platform(
         except DeviceException as ex:
             raise PlatformNotReady from ex
 
-    entity: XiaomiHumidifierEntity
+    device: Any
     if model in HUMIDIFIER_MIOT:
-        air_humidifier = AirHumidifierMiot(host, token)
-        entity = XiaomiAirHumidifierMiotEntity(name, air_humidifier, model, unique_id)
+        device = AirHumidifierMiot(host, token)
     elif model.startswith("zhimi.humidifier."):
-        air_humidifier = AirHumidifier(host, token, model=model)
-        entity = XiaomiAirHumidifierEntity(name, air_humidifier, model, unique_id)
+        device = AirHumidifier(host, token, model=model)
     elif model in [
         MODEL_AIRHUMIDIFIER_MJJSQ,
         MODEL_AIRHUMIDIFIER_JSQ,
         MODEL_AIRHUMIDIFIER_JSQ1,
     ]:
-        air_humidifier = AirHumidifierMjjsq(host, token, model=model)
-        entity = XiaomiAirHumidifierMjjsqEntity(name, air_humidifier, model, unique_id)
+        device = AirHumidifierMjjsq(host, token, model=model)
     elif model in [
         MODEL_AIRHUMIDIFIER_JSQ2W,
         MODEL_AIRHUMIDIFIER_JSQ3,
         MODEL_AIRHUMIDIFIER_JSQ5,
         MODEL_AIRHUMIDIFIER_JSQS,
     ]:
-        air_humidifier = AirHumidifierJsqs(host, token, model=model)
-        entity = XiaomiAirHumidifierJsqsEntity(name, air_humidifier, model, unique_id)
+        device = AirHumidifierJsqs(host, token, model=model)
     elif model == MODEL_AIRHUMIDIFIER_JSQ001:
-        air_humidifier = AirHumidifierJsq(host, token, model=model)
-        entity = XiaomiAirHumidifierJsqEntity(name, air_humidifier, model, unique_id)
+        device = AirHumidifierJsq(host, token, model=model)
     elif model.startswith("nwt.derh."):
-        air_dehumidifier = AirDehumidifier(host, token, model=model)
-        entity = XiaomiAirDehumidifierEntity(name, air_dehumidifier, model, unique_id)
+        device = AirDehumidifier(host, token, model=model)
     else:
         _LOGGER.error(
             "Unsupported humidifier device found! Please create an issue at "
@@ -314,6 +359,10 @@ async def async_setup_platform(
             "and provide the following data: %s",
             model,
         )
+        return False
+
+    entity = _create_humidifier_entity(name, device, model, unique_id)
+    if entity is None:
         return False
 
     hass.data[DATA_KEY][host] = entity
@@ -330,13 +379,23 @@ class XiaomiHumidifierEntity(HumidifierEntity):
     _attr_max_humidity = 80
 
     def __init__(
-        self, name: str, device: Any, model: str, unique_id: str | None
+        self,
+        name: str,
+        device: Any,
+        model: str,
+        unique_id: str | None,
+        coordinator: Any = None,
     ) -> None:
         """Initialize the Xiaomi humidifier entity."""
         self._name = name
         self._device = device
         self._model = model
         self._unique_id = unique_id
+        self._coordinator = coordinator
+
+        if coordinator is not None:
+            self._attr_has_entity_name = True
+            self._attr_device_info: DeviceInfo | None = coordinator.device_info
 
         self._available = False
         self._state: bool | None = None
@@ -345,10 +404,39 @@ class XiaomiHumidifierEntity(HumidifierEntity):
         self._available_modes: list[str] = []
         self._skip_update = False
 
+    def _apply_state(self, state: Any) -> None:
+        """Update internal state from a python-miio status object."""
+        if state is None:
+            self._available = False
+            return
+        self._available = True
+        self._state = state.is_on
+        self._state_attrs.update(
+            {
+                key: self._extract_value_from_attribute(state, value)
+                for key, value in self._available_attributes.items()
+            }
+        )
+
+    async def async_added_to_hass(self) -> None:
+        """Subscribe to coordinator updates when added to Home Assistant."""
+        await super().async_added_to_hass()
+        if self._coordinator is not None:
+            self._apply_state(self._coordinator.data)
+            self.async_on_remove(
+                self._coordinator.async_add_listener(self._handle_coordinator_update)
+            )
+
+    def _handle_coordinator_update(self) -> None:
+        """Handle updated data from the coordinator."""
+        if self._coordinator is not None:
+            self._apply_state(self._coordinator.data)
+        self.async_write_ha_state()
+
     @property
     def should_poll(self) -> bool:
-        """Poll the device."""
-        return True
+        """Poll the device only when not managed by a coordinator."""
+        return self._coordinator is None
 
     @property
     def unique_id(self) -> str | None:
@@ -356,19 +444,27 @@ class XiaomiHumidifierEntity(HumidifierEntity):
         return self._unique_id
 
     @property
-    def name(self) -> str:
+    def name(self) -> str | None:
         """Return the name of the device."""
+        if self._coordinator is not None:
+            return None
         return self._name
 
     @property
     def available(self) -> bool:
         """Return true when state is known."""
+        if self._coordinator is not None:
+            return bool(self._coordinator.last_update_success and self._available)
         return self._available
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the extra state attributes of the device."""
-        return self._state_attrs
+        """Return the extra state attributes without colliding with HA humidifier keys."""
+        return {
+            key: value
+            for key, value in self._state_attrs.items()
+            if key not in RESERVED_HUMIDIFIER_ATTRS
+        }
 
     @property
     def is_on(self) -> bool | None:
@@ -423,6 +519,10 @@ class XiaomiHumidifierEntity(HumidifierEntity):
             return False
 
         _LOGGER.debug("Response received from miio device: %s", result)
+
+        if self._coordinator is not None:
+            await self._coordinator.async_request_refresh()
+            return True
 
         return bool(result == SUCCESS)
 
@@ -484,10 +584,15 @@ class XiaomiAirHumidifierEntity(XiaomiHumidifierEntity):
     """Representation of a Xiaomi Air Humidifier (v1, CA1, CB1, CB2)."""
 
     def __init__(
-        self, name: str, device: Any, model: str, unique_id: str | None
+        self,
+        name: str,
+        device: Any,
+        model: str,
+        unique_id: str | None,
+        coordinator: Any = None,
     ) -> None:
         """Initialize the Xiaomi Air Humidifier."""
-        super().__init__(name, device, model, unique_id)
+        super().__init__(name, device, model, unique_id, coordinator)
 
         if self._model in [
             MODEL_AIRHUMIDIFIER_CA1,
@@ -539,10 +644,15 @@ class XiaomiAirHumidifierMiotEntity(XiaomiHumidifierEntity):
     """Representation of a Xiaomi Air Humidifier (MiOT protocol, CA4)."""
 
     def __init__(
-        self, name: str, device: Any, model: str, unique_id: str | None
+        self,
+        name: str,
+        device: Any,
+        model: str,
+        unique_id: str | None,
+        coordinator: Any = None,
     ) -> None:
         """Initialize the Xiaomi Air Humidifier MiOT."""
-        super().__init__(name, device, model, unique_id)
+        super().__init__(name, device, model, unique_id, coordinator)
 
         self._available_attributes = AVAILABLE_ATTRIBUTES_AIRHUMIDIFIER_CA4
         self._available_modes = [mode.name for mode in AirhumidifierMiotOperationMode]
@@ -575,10 +685,15 @@ class XiaomiAirHumidifierMjjsqEntity(XiaomiHumidifierEntity):
     _attr_max_humidity = 80
 
     def __init__(
-        self, name: str, device: Any, model: str, unique_id: str | None
+        self,
+        name: str,
+        device: Any,
+        model: str,
+        unique_id: str | None,
+        coordinator: Any = None,
     ) -> None:
         """Initialize the Xiaomi Air Humidifier Mjjsq."""
-        super().__init__(name, device, model, unique_id)
+        super().__init__(name, device, model, unique_id, coordinator)
 
         if self._model == MODEL_AIRHUMIDIFIER_JSQ1:
             self._available_attributes = AVAILABLE_ATTRIBUTES_AIRHUMIDIFIER_JSQ1
@@ -622,10 +737,15 @@ class XiaomiAirHumidifierJsqsEntity(XiaomiHumidifierEntity):
     _attr_max_humidity = 80
 
     def __init__(
-        self, name: str, device: Any, model: str, unique_id: str | None
+        self,
+        name: str,
+        device: Any,
+        model: str,
+        unique_id: str | None,
+        coordinator: Any = None,
     ) -> None:
         """Initialize the Xiaomi Air Humidifier Jsqs."""
-        super().__init__(name, device, model, unique_id)
+        super().__init__(name, device, model, unique_id, coordinator)
 
         if self._model in [MODEL_AIRHUMIDIFIER_JSQ3, MODEL_AIRHUMIDIFIER_JSQ5]:
             self._available_attributes = AVAILABLE_ATTRIBUTES_AIRHUMIDIFIER_JSQ5
@@ -659,10 +779,15 @@ class XiaomiAirHumidifierJsqEntity(XiaomiHumidifierEntity):
     """Representation of a Xiaomi Zero Fog Humidifier (shuii.humidifier.jsq001)."""
 
     def __init__(
-        self, name: str, device: Any, model: str, unique_id: str | None
+        self,
+        name: str,
+        device: Any,
+        model: str,
+        unique_id: str | None,
+        coordinator: Any = None,
     ) -> None:
         """Initialize the Xiaomi Air Humidifier Jsq001."""
-        super().__init__(name, device, model, unique_id)
+        super().__init__(name, device, model, unique_id, coordinator)
 
         self._available_attributes = AVAILABLE_ATTRIBUTES_AIRHUMIDIFIER_JSQ
         self._available_modes = [mode.name for mode in AirhumidifierJsqOperationMode]
@@ -700,10 +825,15 @@ class XiaomiAirDehumidifierEntity(XiaomiHumidifierEntity):
     _attr_max_humidity = 60
 
     def __init__(
-        self, name: str, device: Any, model: str, unique_id: str | None
+        self,
+        name: str,
+        device: Any,
+        model: str,
+        unique_id: str | None,
+        coordinator: Any = None,
     ) -> None:
         """Initialize the Xiaomi Air Dehumidifier."""
-        super().__init__(name, device, model, unique_id)
+        super().__init__(name, device, model, unique_id, coordinator)
 
         self._available_attributes = AVAILABLE_ATTRIBUTES_AIRDEHUMIDIFIER
         self._available_modes = [mode.name for mode in AirdehumidifierOperationMode]

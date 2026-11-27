@@ -19,6 +19,110 @@
       }
     }
   },
+  "entity": {
+    "binary_sensor": {
+      "lid_opened": {
+        "name": "Кришку відкрито"
+      },
+      "no_water": {
+        "name": "Немає води"
+      },
+      "tank_full": {
+        "name": "Бак повний"
+      },
+      "water_tank_detached": {
+        "name": "Бак для води знято"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Скинути фільтр"
+      }
+    },
+    "number": {
+      "fan_level": {
+        "name": "Рівень вентилятора"
+      },
+      "favorite_level": {
+        "name": "Улюблений рівень"
+      },
+      "motor_speed": {
+        "name": "Швидкість двигуна"
+      },
+      "volume": {
+        "name": "Гучність"
+      }
+    },
+    "select": {
+      "led_brightness": {
+        "name": "Яскравість LED"
+      }
+    },
+    "sensor": {
+      "aqi": {
+        "name": "PM2.5"
+      },
+      "co2": {
+        "name": "CO2"
+      },
+      "filter_hours_used": {
+        "name": "Годин роботи фільтра"
+      },
+      "filter_life_remaining": {
+        "name": "Залишок ресурсу фільтра"
+      },
+      "humidity": {
+        "name": "Вологість"
+      },
+      "illuminance": {
+        "name": "Освітленість"
+      },
+      "motor_speed": {
+        "name": "Швидкість двигуна"
+      },
+      "temperature": {
+        "name": "Температура"
+      },
+      "use_time": {
+        "name": "Час роботи"
+      },
+      "water_level": {
+        "name": "Рівень води"
+      }
+    },
+    "switch": {
+      "auto_detect": {
+        "name": "Автовизначення"
+      },
+      "buzzer": {
+        "name": "Звуковий сигнал"
+      },
+      "child_lock": {
+        "name": "Блокування від дітей"
+      },
+      "clean_mode": {
+        "name": "Режим очищення"
+      },
+      "display": {
+        "name": "Дисплей"
+      },
+      "dry": {
+        "name": "Режим сушіння"
+      },
+      "learn_mode": {
+        "name": "Режим навчання"
+      },
+      "led": {
+        "name": "Підсвітка LED"
+      },
+      "ptc": {
+        "name": "Обігрів PTC"
+      },
+      "wet_protection": {
+        "name": "Захист від перезволоження"
+      }
+    }
+  },
   "options": {
     "error": {
       "invalid_token": "Токен має складатися з 32 шістнадцяткових символів."

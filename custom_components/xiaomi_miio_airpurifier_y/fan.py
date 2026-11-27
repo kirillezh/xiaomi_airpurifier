@@ -1191,14 +1191,19 @@ SERVICE_TO_METHOD = {
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Set up the miio fan device from a config entry."""
+    entry_data = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry_data["coordinator"]
     config = {**entry.data, **entry.options}
-    config.setdefault(CONF_NAME, DEFAULT_NAME)
+    config.setdefault(CONF_NAME, coordinator.device_name)
     config.setdefault(CONF_RETRIES, DEFAULT_RETRIES)
     await async_setup_platform(
         hass,
         config,
         async_add_entities,
-        discovery_info={"unique_id": entry.unique_id},
+        discovery_info={
+            "unique_id": coordinator.unique_id,
+            "device_info": coordinator.device_info,
+        },
     )
 
 
@@ -1312,6 +1317,14 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
             model,
         )
         return False
+
+    device_info = (
+        discovery_info.get("device_info") if isinstance(discovery_info, dict) else None
+    )
+    if device_info is not None:
+        device._attr_has_entity_name = True
+        device._attr_device_info = device_info
+        device._name = None
 
     hass.data[DATA_KEY][host] = device
     async_add_entities([device], update_before_add=True)

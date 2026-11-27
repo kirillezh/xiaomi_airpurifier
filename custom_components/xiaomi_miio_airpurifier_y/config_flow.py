@@ -16,7 +16,14 @@ from homeassistant.core import callback
 from miio import Device, DeviceException  # pylint: disable=import-error
 import voluptuous as vol
 
-from .const import CONF_MODEL, DOMAIN, is_supported_model
+from .const import (
+    CONF_FIRMWARE_VERSION,
+    CONF_HARDWARE_VERSION,
+    CONF_MODEL,
+    DOMAIN,
+    get_model_name,
+    is_supported_model,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -63,13 +70,16 @@ class XiaomiAirPurifierConfigFlow(ConfigFlow, domain=DOMAIN):
                         await self.async_set_unique_id(unique_id)
                         self._abort_if_unique_id_configured()
 
+                        friendly_name = get_model_name(model)
                         return self.async_create_entry(
-                            title=model,
+                            title=friendly_name,
                             data={
                                 CONF_HOST: host,
                                 CONF_TOKEN: token,
                                 CONF_MODEL: model,
-                                CONF_NAME: model,
+                                CONF_NAME: friendly_name,
+                                CONF_FIRMWARE_VERSION: device_info.firmware_version,
+                                CONF_HARDWARE_VERSION: device_info.hardware_version,
                             },
                         )
 

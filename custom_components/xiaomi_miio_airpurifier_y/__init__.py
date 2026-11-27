@@ -6,12 +6,20 @@ import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_TOKEN, Platform
+from homeassistant.const import CONF_HOST, CONF_NAME, CONF_TOKEN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from miio import Device, DeviceException  # pylint: disable=import-error
 
-from .const import CONF_MODEL, DOMAIN, get_platforms_for_model
+from .const import (
+    CONF_FIRMWARE_VERSION,
+    CONF_HARDWARE_VERSION,
+    CONF_MODEL,
+    DOMAIN,
+    get_model_name,
+    get_platforms_for_model,
+)
+from .coordinator import XiaomiMiioCoordinator, create_miio_device
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -22,19 +30,44 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     host: str = config[CONF_HOST]
     token: str = config[CONF_TOKEN]
     model: str | None = config.get(CONF_MODEL)
+    fw_version: str | None = config.get(CONF_FIRMWARE_VERSION)
+    hw_version: str | None = config.get(CONF_HARDWARE_VERSION)
 
     if not model:
         try:
             miio_device = Device(host, token)
             device_info = await hass.async_add_executor_job(miio_device.info)
             model = device_info.model
+            fw_version = fw_version or device_info.firmware_version
+            hw_version = hw_version or device_info.hardware_version
         except DeviceException as ex:
             raise ConfigEntryNotReady(
                 f"Unable to connect to Xiaomi Miio device at {host}"
             ) from ex
 
+    name: str = config.get(CONF_NAME) or get_model_name(model)
+    unique_id: str = entry.unique_id or f"{model}-{host}"
+
+    try:
+        device = create_miio_device(host, token, model)
+    except ValueError as ex:
+        _LOGGER.error("Unsupported device model: %s", ex)
+        return False
+
+    coordinator = XiaomiMiioCoordinator(
+        hass=hass,
+        device=device,
+        model=model,
+        name=name,
+        unique_id=unique_id,
+        firmware_version=fw_version,
+        hardware_version=hw_version,
+    )
+    await coordinator.async_config_entry_first_refresh()
+
     platforms = get_platforms_for_model(model)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
+        "coordinator": coordinator,
         "host": host,
         "model": model,
         "platforms": platforms,
