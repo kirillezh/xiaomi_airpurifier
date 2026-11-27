@@ -1,5 +1,5 @@
 fan humidifier:
-  - platform: xiaomi_miio_airpurifier
+  - platform: xiaomi_miio_airpurifier_y
     name: Humidifier
     host: <IP>
     token: <TOKEN>
@@ -12,11 +12,11 @@ switch:
         friendly_name: Buzzer
         value_template: "{{ is_state_attr('fan.humidifier', 'buzzer', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_buzzer_on
+          service: xiaomi_miio_airpurifier_y.fan_set_buzzer_on
           data:
             entity_id: fan.humidifier
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_buzzer_off
+          service: xiaomi_miio_airpurifier_y.fan_set_buzzer_off
           data:
             entity_id: fan.humidifier
         icon_template: mdi:volume-high
@@ -25,11 +25,11 @@ switch:
         friendly_name: Child lock
         value_template: "{{ is_state_attr('fan.humidifier', 'child_lock', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_child_lock_on
+          service: xiaomi_miio_airpurifier_y.fan_set_child_lock_on
           data:
             entity_id: fan.humidifier
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_child_lock_off
+          service: xiaomi_miio_airpurifier_y.fan_set_child_lock_off
           data:
             entity_id: fan.humidifier
         icon_template: mdi:lock-outline
@@ -38,11 +38,11 @@ switch:
         friendly_name: Dry mode
         value_template: "{{ is_state_attr('fan.humidifier', 'dry', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_dry_on
+          service: xiaomi_miio_airpurifier_y.fan_set_dry_on
           data:
             entity_id: fan.humidifier
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_dry_off
+          service: xiaomi_miio_airpurifier_y.fan_set_dry_off
           data:
             entity_id: fan.humidifier
         icon_template: mdi:hair-dryer-outline
@@ -121,7 +121,7 @@ automation:
       entity_id: input_select.humidifier_led
       platform: state
     action:
-      service: xiaomi_miio_airpurifier.fan_set_led_brightness
+      service: xiaomi_miio_airpurifier_y.fan_set_led_brightness
       data_template:
         entity_id: fan.humidifier
         brightness: > # accepts value in [0, 1, 2], input provides value in [Off, Dim, Bright]
@@ -155,7 +155,7 @@ automation:
       platform: state
       entity_id: input_select.humidifier_target_humidity
     action:
-      service: xiaomi_miio_airpurifier.fan_set_target_humidity
+      service: xiaomi_miio_airpurifier_y.fan_set_target_humidity
       data_template:
         entity_id: fan.humidifier
         humidity: >

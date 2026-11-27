@@ -3,6 +3,7 @@ name: mypy
 on:  # yamllint disable-line rule:truthy
   push:
     branches:
+      - develop
       - main
   pull_request:
 
@@ -18,4 +19,4 @@ jobs:
         run: |
           pip install mypy
       - name: Run mypy
-        run: mypy custom_components/xiaomi_miio_airpurifier
+        run: mypy custom_components/xiaomi_miio_airpurifier_y

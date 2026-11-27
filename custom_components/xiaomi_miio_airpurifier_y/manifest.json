@@ -1,0 +1,12 @@
+{
+  "domain": "xiaomi_miio_airpurifier_y",
+  "name": "Xiaomi Mi Air Purifier, Air Humidifier, Air Fresh and Pedestal Fan Integration (by Y')",
+  "codeowners": ["@kirillezh"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/kirillezh/xiaomi_airpurifier",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/kirillezh/xiaomi_airpurifier/issues",
+  "requirements": ["construct>=2.10.68", "python-miio>=0.5.12"],
+  "version": "2026.6.0.0"
+}

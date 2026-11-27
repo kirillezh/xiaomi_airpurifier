@@ -1,0 +1,72 @@
+"""Support for Xiaomi Miio Air Purifier, Air Humidifier, Air Fresh and Pedestal Fan (by Y')."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_HOST, CONF_TOKEN, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
+from miio import Device, DeviceException  # pylint: disable=import-error
+
+from .const import CONF_MODEL, DOMAIN, get_platforms_for_model
+
+_LOGGER = logging.getLogger(__name__)
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up Xiaomi Miio Air Purifier (by Y') from a config entry."""
+    config: dict[str, Any] = {**entry.data, **entry.options}
+    host: str = config[CONF_HOST]
+    token: str = config[CONF_TOKEN]
+    model: str | None = config.get(CONF_MODEL)
+
+    if not model:
+        try:
+            miio_device = Device(host, token)
+            device_info = await hass.async_add_executor_job(miio_device.info)
+            model = device_info.model
+        except DeviceException as ex:
+            raise ConfigEntryNotReady(
+                f"Unable to connect to Xiaomi Miio device at {host}"
+            ) from ex
+
+    platforms = get_platforms_for_model(model)
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
+        "host": host,
+        "model": model,
+        "platforms": platforms,
+    }
+
+    entry.async_on_unload(entry.add_update_listener(async_reload_entry))
+    await hass.config_entries.async_forward_entry_setups(entry, platforms)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload a config entry without requiring a Home Assistant restart."""
+    entry_data = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    platforms: list[Platform] = (
+        entry_data["platforms"] if entry_data else [Platform.FAN, Platform.HUMIDIFIER]
+    )
+
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, platforms)
+    if unload_ok and entry_data:
+        host = entry_data.get("host")
+        for data_key in (
+            f"fan.{DOMAIN}",
+            f"humidifier.{DOMAIN}",
+            f"climate.{DOMAIN}",
+        ):
+            if data_key in hass.data and host in hass.data[data_key]:
+                hass.data[data_key].pop(host, None)
+        hass.data[DOMAIN].pop(entry.entry_id, None)
+
+    return unload_ok
+
+
+async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload config entry when options are updated."""
+    await hass.config_entries.async_reload(entry.entry_id)

@@ -7,7 +7,7 @@ fan_set_buzzer_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_buzzer_off:
@@ -19,7 +19,7 @@ fan_set_buzzer_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_led_on:
@@ -31,7 +31,7 @@ fan_set_led_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_led_off:
@@ -43,7 +43,7 @@ fan_set_led_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_child_lock_on:
@@ -55,7 +55,7 @@ fan_set_child_lock_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_child_lock_off:
@@ -67,7 +67,7 @@ fan_set_child_lock_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_favorite_level:
@@ -79,7 +79,7 @@ fan_set_favorite_level:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     level:
       name: Level
@@ -95,7 +95,7 @@ fan_set_fan_level:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     level:
       name: Level
@@ -111,7 +111,7 @@ fan_set_led_brightness:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     brightness:
       name: Brightness
@@ -127,7 +127,7 @@ fan_set_auto_detect_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_auto_detect_off:
@@ -139,7 +139,7 @@ fan_set_auto_detect_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_learn_mode_on:
@@ -151,7 +151,7 @@ fan_set_learn_mode_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_learn_mode_off:
@@ -163,7 +163,7 @@ fan_set_learn_mode_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_volume:
@@ -175,7 +175,7 @@ fan_set_volume:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     volume:
       name: Volume
@@ -191,7 +191,7 @@ fan_reset_filter:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_extra_features:
@@ -203,7 +203,7 @@ fan_set_extra_features:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     features:
       name: Features
@@ -219,7 +219,7 @@ fan_set_target_humidity:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     humidity:
       name: Humidity
@@ -235,7 +235,7 @@ fan_set_dry_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_dry_off:
@@ -247,7 +247,7 @@ fan_set_dry_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_filters_cleaned:
@@ -259,7 +259,7 @@ fan_set_filters_cleaned:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_favorite_speed:
@@ -271,7 +271,7 @@ fan_set_favorite_speed:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     speed:
       name: Speed
@@ -287,7 +287,7 @@ fan_set_motor_speed:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     motor_speed:
       name: Motor speed
@@ -303,7 +303,7 @@ fan_set_oscillation_angle:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     angle:
       name: Angle
@@ -319,7 +319,7 @@ fan_set_delay_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     delay_off_countdown:
       name: Delay off countdown
@@ -335,7 +335,7 @@ fan_set_natural_mode_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_natural_mode_off:
@@ -347,7 +347,7 @@ fan_set_natural_mode_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_ptc_level:
@@ -359,7 +359,7 @@ fan_set_ptc_level:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     level:
       name: Level
@@ -375,7 +375,7 @@ fan_set_display_orientation:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
     display_orientation:
       name: Display orientation
@@ -391,7 +391,7 @@ fan_set_ptc_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_ptc_off:
@@ -403,7 +403,7 @@ fan_set_ptc_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_display_on:
@@ -415,7 +415,7 @@ fan_set_display_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_display_off:
@@ -427,7 +427,7 @@ fan_set_display_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_wet_protection_on:
@@ -439,7 +439,7 @@ fan_set_wet_protection_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_wet_protection_off:
@@ -451,7 +451,7 @@ fan_set_wet_protection_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_clean_mode_on:
@@ -463,7 +463,7 @@ fan_set_clean_mode_on:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan
 
 fan_set_clean_mode_off:
@@ -475,5 +475,5 @@ fan_set_clean_mode_off:
       description: Name of the xiaomi miio airpurifier entity.
       selector:
         entity:
-          integration: xiaomi_miio_airpurifier
+          integration: xiaomi_miio_airpurifier_y
           domain: fan

@@ -1,4 +1,40 @@
 {
+  "config": {
+    "abort": {
+      "already_configured": "Device is already configured."
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the device. Check the host IP and token.",
+      "invalid_token": "Token must be a 32-character hexadecimal string.",
+      "unsupported_model": "This Xiaomi Miio device model is not supported."
+    },
+    "step": {
+      "user": {
+        "data": {
+          "host": "Host",
+          "token": "API Token"
+        },
+        "description": "Enter your device IP address and 32-character token. Model and entity type are detected automatically.",
+        "title": "Connect Xiaomi Miio Device (by Y')"
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "invalid_token": "Token must be a 32-character hexadecimal string."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "host": "Host",
+          "name": "Name",
+          "token": "API Token"
+        },
+        "description": "Update device settings. Changes apply immediately without restarting Home Assistant.",
+        "title": "Configure Xiaomi Miio Device (by Y')"
+      }
+    }
+  },
   "services": {
     "fan_set_buzzer_on": {
       "name": "Set buzzer on",

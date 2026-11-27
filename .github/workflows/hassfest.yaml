@@ -3,6 +3,7 @@ name: Hassfest
 on:  # yamllint disable-line rule:truthy
   push:
     branches:
+      - develop
       - main
   pull_request:
   schedule:

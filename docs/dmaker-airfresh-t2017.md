@@ -40,7 +40,7 @@
 
 ```
 fan:
-  - platform: xiaomi_miio_airpurifier
+  - platform: xiaomi_miio_airpurifier_y
     name: Xiaomi Fresh Air Ventilator
     host: <IP_ADDRESS>
     token: <TOKEN>
@@ -53,11 +53,11 @@ switch:
         friendly_name: Display
         value_template: "{{ is_state_attr('fan.xiaomi_fresh_air_ventilator', 'display', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_display_on
+          service: xiaomi_miio_airpurifier_y.fan_set_display_on
           data:
             entity_id: fan.xiaomi_fresh_air_ventilator
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_display_off
+          service: xiaomi_miio_airpurifier_y.fan_set_display_off
           data:
             entity_id: fan.xiaomi_fresh_air_ventilator
         icon_template: mdi:lightbulb-outline
@@ -65,11 +65,11 @@ switch:
         friendly_name: Child lock
         value_template: "{{ is_state_attr('fan.xiaomi_fresh_air_ventilator', 'child_lock', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_child_lock_on
+          service: xiaomi_miio_airpurifier_y.fan_set_child_lock_on
           data:
             entity_id: fan.xiaomi_fresh_air_ventilator
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_child_lock_off
+          service: xiaomi_miio_airpurifier_y.fan_set_child_lock_off
           data:
             entity_id: fan.xiaomi_fresh_air_ventilator
         icon_template: mdi:lock-outline
@@ -77,11 +77,11 @@ switch:
         friendly_name: Buzzer
         value_template: "{{ is_state_attr('fan.xiaomi_fresh_air_ventilator', 'buzzer', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_buzzer_on
+          service: xiaomi_miio_airpurifier_y.fan_set_buzzer_on
           data:
             entity_id: fan.xiaomi_fresh_air_ventilator
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_buzzer_off
+          service: xiaomi_miio_airpurifier_y.fan_set_buzzer_off
           data:
             entity_id: fan.xiaomi_fresh_air_ventilator
         icon_template: mdi:volume-high
@@ -89,11 +89,11 @@ switch:
         friendly_name: PTC
         value_template: "{{ is_state_attr('fan.xiaomi_fresh_air_ventilator', 'ptc', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_ptc_on
+          service: xiaomi_miio_airpurifier_y.fan_set_ptc_on
           data:
             entity_id: fan.xiaomi_fresh_air_ventilator
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_ptc_off
+          service: xiaomi_miio_airpurifier_y.fan_set_ptc_off
           data:
             entity_id: fan.xiaomi_fresh_air_ventilator
         icon_template: mdi:fire
@@ -183,7 +183,7 @@ automation:
       platform: state
       entity_id: input_number.xiaomi_fresh_air_ventilator_favorite_speed
     action:
-      - service: xiaomi_miio_airpurifier.fan_set_favorite_speed
+      - service: xiaomi_miio_airpurifier_y.fan_set_favorite_speed
         data_template:
           entity_id: fan.xiaomi_fresh_air_ventilator
           speed: '{{ states.input_number.xiaomi_fresh_air_ventilator_favorite_speed.state|int }}'
@@ -193,7 +193,7 @@ automation:
       platform: state
       entity_id: input_number.xiaomi_fresh_air_ventilator_favorite_speed
     action:
-      - service: xiaomi_miio_airpurifier.fan_set_favorite_speed
+      - service: xiaomi_miio_airpurifier_y.fan_set_favorite_speed
         data_template:
           entity_id: fan.xiaomi_fresh_air_ventilator
           speed: '{{ states.input_number.xiaomi_fresh_air_ventilator_favorite_speed.state|int }}'
@@ -213,7 +213,7 @@ automation:
       entity_id: input_select.xiaomi_fresh_air_ventilator_ptc_level
       platform: state
     action:
-      service: xiaomi_miio_airpurifier.fan_set_ptc_level
+      service: xiaomi_miio_airpurifier_y.fan_set_ptc_level
       data_template:
         entity_id: fan.xiaomi_fresh_air_ventilator
         level: '{{ states.input_select.xiaomi_fresh_air_ventilator_ptc_level.state }}'
@@ -252,7 +252,7 @@ automation:
       entity_id: input_select.xiaomi_fresh_air_ventilator_display_orientation
       platform: state
     action:
-      service: xiaomi_miio_airpurifier.fan_set_display_orientation
+      service: xiaomi_miio_airpurifier_y.fan_set_display_orientation
       data_template:
         entity_id: fan.xiaomi_fresh_air_ventilator
         display_orientation: '{{ states.input_select.xiaomi_fresh_air_ventilator_display_orientation.state }}'

@@ -115,8 +115,8 @@ _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_NAME = "Xiaomi Miio Device"
 DEFAULT_RETRIES = 20
-DATA_KEY = "fan.xiaomi_miio_airpurifier"
-DOMAIN = "xiaomi_miio_airpurifier"
+DATA_KEY = "fan.xiaomi_miio_airpurifier_y"
+DOMAIN = "xiaomi_miio_airpurifier_y"
 
 CONF_MODEL = "model"
 CONF_RETRIES = "retries"
@@ -1189,6 +1189,19 @@ SERVICE_TO_METHOD = {
 }
 
 
+async def async_setup_entry(hass, entry, async_add_entities):
+    """Set up the miio fan device from a config entry."""
+    config = {**entry.data, **entry.options}
+    config.setdefault(CONF_NAME, DEFAULT_NAME)
+    config.setdefault(CONF_RETRIES, DEFAULT_RETRIES)
+    await async_setup_platform(
+        hass,
+        config,
+        async_add_entities,
+        discovery_info={"unique_id": entry.unique_id},
+    )
+
+
 async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
     """Set up the miio fan device from config."""
     if DATA_KEY not in hass.data:
@@ -1201,7 +1214,9 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
     retries = config[CONF_RETRIES]
 
     _LOGGER.info("Initializing with host %s (token %s...)", host, token[:5])
-    unique_id = None
+    unique_id = (
+        discovery_info.get("unique_id") if isinstance(discovery_info, dict) else None
+    )
 
     if model is None:
         try:
@@ -1292,7 +1307,7 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
     else:
         _LOGGER.error(
             "Unsupported device found! Please create an issue at "
-            "https://github.com/syssi/xiaomi_airpurifier/issues "
+            "https://github.com/kirillezh/xiaomi_airpurifier/issues "
             "and provide the following data: %s",
             model,
         )

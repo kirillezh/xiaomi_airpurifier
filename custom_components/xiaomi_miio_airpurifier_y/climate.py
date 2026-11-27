@@ -44,7 +44,7 @@ import voluptuous as vol
 _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_NAME = "Xiaomi Miio Device"
-DATA_KEY = "fan.xiaomi_miio_airpurifier"
+DATA_KEY = "climate.xiaomi_miio_airpurifier_y"
 
 CONF_MODEL = "model"
 MODEL_AIRDEHUMIDIFIER_V1 = "nwt.derh.wdh318efw1"
@@ -129,6 +129,18 @@ SERVICE_TO_METHOD = {
 }
 
 
+async def async_setup_entry(hass, entry, async_add_entities):
+    """Set up the miio dehumidifier device from a config entry."""
+    config = {**entry.data, **entry.options}
+    config.setdefault(CONF_NAME, DEFAULT_NAME)
+    await async_setup_platform(
+        hass,
+        config,
+        async_add_entities,
+        discovery_info={"unique_id": entry.unique_id},
+    )
+
+
 async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
     """Set up the miio fan device from config."""
     if DATA_KEY not in hass.data:
@@ -140,7 +152,9 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
     model = config.get(CONF_MODEL)
 
     _LOGGER.info("Initializing with host %s (token %s...)", host, token[:5])
-    unique_id = None
+    unique_id = (
+        discovery_info.get("unique_id") if isinstance(discovery_info, dict) else None
+    )
 
     if model is None:
         miio_device = Device(host, token)

@@ -1,16 +1,20 @@
-# Xiaomi Mi Air Purifier & Xiaomi Mi Air Humidifier
+# Xiaomi Mi Air Purifier & Xiaomi Mi Air Humidifier (by Y')
 
-![GitHub actions](https://github.com/syssi/xiaomi_airpurifier/actions/workflows/ci.yaml/badge.svg)
-![GitHub stars](https://img.shields.io/github/stars/syssi/xiaomi_airpurifier)
-![GitHub forks](https://img.shields.io/github/forks/syssi/xiaomi_airpurifier)
-![GitHub watchers](https://img.shields.io/github/watchers/syssi/xiaomi_airpurifier)
-[!["Buy Me A Coffee"](https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg)](https://www.buymeacoffee.com/syssi)
+[![HACS](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/hacs.yaml/badge.svg)](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/hacs.yaml)
+[![Hassfest](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/hassfest.yaml/badge.svg)](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/hassfest.yaml)
+[![mypy](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/mypy.yaml/badge.svg)](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/mypy.yaml)
+[![pre-commit](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/pre-commit.yaml/badge.svg)](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/pre-commit.yaml)
+[![yamllint](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/yamllint.yaml/badge.svg)](https://github.com/kirillezh/xiaomi_airpurifier/actions/workflows/yamllint.yaml)
+![GitHub stars](https://img.shields.io/github/stars/kirillezh/xiaomi_airpurifier)
+![GitHub forks](https://img.shields.io/github/forks/kirillezh/xiaomi_airpurifier)
 
-This is a custom component for home assistant to integrate the Xiaomi Mi Air Purifier 2, Air Purifier 2S, Air Purifier Pro, Air Humidifier, Air Fresh and Pedestal Fan.
+This is a custom component for Home Assistant to integrate the Xiaomi Mi Air Purifier 2, Air Purifier 2S, Air Purifier Pro, Air Humidifier, Air Dehumidifier, Air Fresh and Pedestal Fan, including native `humidifier` entity support.
 
-Please follow the instructions on [Retrieving the Access Token](https://www.home-assistant.io/integrations/xiaomi_miio/#xiaomi-cloud-tokens-extractor) to get the API token to use in the configuration.yaml file.
+This fork uses the integration domain `xiaomi_miio_airpurifier_y` and display name suffix `(by Y')` so it can be installed alongside the original integration without conflicts.
 
-Credits: Thanks to [Rytilahti](https://github.com/rytilahti/python-miio) for all the work.
+Please follow the instructions on [Retrieving the Access Token](https://www.home-assistant.io/integrations/xiaomi_miio/#xiaomi-cloud-tokens-extractor) to get the API token to use in the `configuration.yaml` file.
+
+Credits: Based on [syssi/xiaomi_airpurifier](https://github.com/syssi/xiaomi_airpurifier). Thanks to [Rytilahti](https://github.com/rytilahti/python-miio) for `python-miio`.
 
 ## What is the difference between this custom component and the one in Home Assistant Core?
 
@@ -559,58 +563,78 @@ This paragraph was moved to [docs/dmaker-airfresh-t2017.md](docs/dmaker-airfresh
 
 ## Install
 
-You can install this custom component via [HACS](https://hacs.xyz/). Search for for 'Xiaomi Mi Air Purifier and Xiaomi Mi Air Humidifier Integration' at the integration page of HACS. Alternatively, you can install it manually by copying the custom_compon
-ent folder to your Home Assistant configuration folder.
+You can install this custom component via [HACS](https://hacs.xyz/) by adding `https://github.com/kirillezh/xiaomi_airpurifier` as a custom repository (category: **Integration**) and installing **Xiaomi Mi Air Purifier, Air Humidifier, Air Fresh and Pedestal Fan Integration (by Y')**. Alternatively, you can install it manually by copying the `custom_components/xiaomi_miio_airpurifier_y` folder to your Home Assistant `custom_components` folder.
 
-As next step you have to setup the custom component at your `configuration.yaml`. This custom component doesn't provide a `config-flow` right now. A restart of Home Assistant is required afterwards.
+## Setup (UI Config Flow — Recommended)
 
+No `configuration.yaml` editing is required:
 
-## Setup
+1. Open **Settings → Devices & Services → Add Integration**.
+2. Search for **Xiaomi Mi Air Purifier, Air Humidifier, Air Fresh and Pedestal Fan Integration (by Y')**.
+3. Enter only the device **Host** (IP address) and 32-character **API Token**.
+4. The device model and entity type (`humidifier` for humidifiers/dehumidifiers, `fan` for purifiers/air fresh/fans) are detected automatically.
+
+You can edit device settings (**Configure**) or **Reload** the integration directly from the UI without restarting Home Assistant.
+
+## Setup (YAML — Optional / Legacy)
 
 ```yaml
 # configuration.yaml
 
 fan:
-  - platform: xiaomi_miio_airpurifier
+  - platform: xiaomi_miio_airpurifier_y
     name: Xiaomi Air Purifier 2
     host: 192.168.130.71
     token: b7c4a758c251955d2c24b1d9e41ce47d
     model: zhimi.airpurifier.m1
 
-  - platform: xiaomi_miio_airpurifier
+  - platform: xiaomi_miio_airpurifier_y
     name: Xiaomi Air Purifier Pro
     host: 192.168.130.73
     token: 70924d6fa4b2d745185fa4660703a5c0
     model: zhimi.airpurifier.v6
 
-  - platform: xiaomi_miio_airpurifier
+  - platform: xiaomi_miio_airpurifier_y
     name: Xiaomi Air Humidifier
     host: 192.168.130.72
     token: 2b00042f7481c7b056c4b410d28f33cf
     model: zhimi.humidifier.v1
 
-  - platform: xiaomi_miio_airpurifier
+  - platform: xiaomi_miio_airpurifier_y
     name: Xiaomi Air Fresh
     host: 192.168.130.74
     token: 91d89cf53c4090f4c653174f6737102f
     model: zhimi.airfresh.va2
 
-  - platform: xiaomi_miio_airpurifier
+  - platform: xiaomi_miio_airpurifier_y
     name: Xiaomi Smart Fan
     host: 192.168.130.75
     token: b7c4a758c251955d2c24b1d9e41ce4ff
 
+humidifier:
+  - platform: xiaomi_miio_airpurifier_y
+    name: Xiaomi Air Humidifier
+    host: 192.168.130.72
+    token: 2b00042f7481c7b056c4b410d28f33cf
+    model: zhimi.humidifier.ca4
+
+  - platform: xiaomi_miio_airpurifier_y
+    name: Xiaomi Air Dehumidifier
+    host: 192.168.130.76
+    token: 86c4c41dc7af0e0520e170c8a1f92f62
+    model: nwt.derh.wdh318efw1
+
 climate:
-  - platform: xiaomi_miio_airpurifier
+  - platform: xiaomi_miio_airpurifier_y
     name: Xiaomi Air Dehumidifier
     host: 192.168.130.76
     token: 86c4c41dc7af0e0520e170c8a1f92f62
 ```
 
 Configuration variables:
-- **host** (*Required*): The IP of your light.
-- **token** (*Required*): The API token of your light.
-- **name** (*Optional*): The name of your light.
+- **host** (*Required*): The IP address of your device.
+- **token** (*Required*): The API token of your device.
+- **name** (*Optional*): The name of your device.
 - **model** (*Optional*): The model of your device. This setting can be used to bypass the device model detection and is recommended if your device isn't always available.
 
 ![Fan device](fan-device.png "fan device")
@@ -660,11 +684,11 @@ switch:
         friendly_name: "Child lock"
         value_template: "{{ is_state_attr('fan.xiaomi_air_purifier', 'child_lock', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_child_lock_on
+          service: xiaomi_miio_airpurifier_y.fan_set_child_lock_on
           data:
             entity_id: fan.xiaomi_air_purifier
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_child_lock_off
+          service: xiaomi_miio_airpurifier_y.fan_set_child_lock_off
           data:
             entity_id: fan.xiaomi_air_purifier
         icon_template: "mdi:lock-outline"
@@ -673,11 +697,11 @@ switch:
         friendly_name: "Buzzer"
         value_template: "{{ is_state_attr('fan.xiaomi_air_purifier', 'buzzer', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_buzzer_on
+          service: xiaomi_miio_airpurifier_y.fan_set_buzzer_on
           data:
             entity_id: fan.xiaomi_air_purifier
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_buzzer_off
+          service: xiaomi_miio_airpurifier_y.fan_set_buzzer_off
           data:
             entity_id: fan.xiaomi_air_purifier
         icon_template: "mdi:volume-off"
@@ -686,11 +710,11 @@ switch:
         friendly_name: "LED"
         value_template: "{{ is_state_attr('fan.xiaomi_air_purifier', 'led', True) }}"
         turn_on:
-          service: xiaomi_miio_airpurifier.fan_set_led_on
+          service: xiaomi_miio_airpurifier_y.fan_set_led_on
           data:
             entity_id: fan.xiaomi_air_purifier
         turn_off:
-          service: xiaomi_miio_airpurifier.fan_set_led_off
+          service: xiaomi_miio_airpurifier_y.fan_set_led_off
           data:
             entity_id: fan.xiaomi_air_purifier
         icon_template: "mdi:lightbulb-outline"
@@ -756,7 +780,7 @@ automation:
       platform: state
       entity_id: input_number.airpurifier_favorite_level
     action:
-      - service: xiaomi_miio_airpurifier.fan_set_favorite_level
+      - service: xiaomi_miio_airpurifier_y.fan_set_favorite_level
         data_template:
           entity_id: fan.xiaomi_air_purifier
           level: '{{ states.input_number.airpurifier_favorite_level.state|int }}'
@@ -774,7 +798,7 @@ automation:
 
 ![Input number example](input_number.png "input number example")
 
-The following example can be used to setup a `input_numer` entity to control the target humidity of an Air Humidifier. Make sure to replace all occurrences of `fan.xiaomi_air_humidifier` with the `entity_id` of your device.
+The following example can be used to set up an `input_number` entity to control the target humidity of an Air Humidifier. Make sure to replace all occurrences of `fan.xiaomi_air_humidifier` with the `entity_id` of your device.
 
 ```
 sensor:
@@ -799,7 +823,7 @@ automation:
       platform: state
       entity_id: input_number.airhumidifier_target_humidity
     action:
-      - service: xiaomi_miio_airpurifier.fan_set_target_humidity
+      - service: xiaomi_miio_airpurifier_y.fan_set_target_humidity
         data_template:
           entity_id: fan.xiaomi_air_humidifier
           humidity: '{{ states.input_number.airhumidifier_target_humidity.state|int }}'
@@ -823,7 +847,7 @@ If the custom component doesn't work out of the box for your device please updat
 logger:
   default: warn
   logs:
-    custom_components.xiaomi_miio_airpurifier: debug
+    custom_components.xiaomi_miio_airpurifier_y: debug
     miio: debug
 ```
 
@@ -847,7 +871,7 @@ Set the fan speed percentage.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 | `percentage`              |       no | Percentage speed setting. Valid values are between 0 and 100. |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_buzzer_on` (Air Purifier Pro excluded)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_buzzer_on` (Air Purifier Pro excluded)
 
 Turn the buzzer on.
 
@@ -855,7 +879,7 @@ Turn the buzzer on.
 |---------------------------|----------|-------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.        |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_buzzer_off` (Air Purifier Pro excluded)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_buzzer_off` (Air Purifier Pro excluded)
 
 Turn the buzzer off.
 
@@ -863,7 +887,7 @@ Turn the buzzer off.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_led_on` (Air Purifier only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_led_on` (Air Purifier only)
 
 Turn the led on.
 
@@ -871,7 +895,7 @@ Turn the led on.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_led_off` (Air Purifier only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_led_off` (Air Purifier only)
 
 Turn the led off.
 
@@ -879,7 +903,7 @@ Turn the led off.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_child_lock_on`
+#### Service `xiaomi_miio_airpurifier_y.fan_set_child_lock_on`
 
 Turn the child lock on.
 
@@ -887,7 +911,7 @@ Turn the child lock on.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_child_lock_off`
+#### Service `xiaomi_miio_airpurifier_y.fan_set_child_lock_off`
 
 Turn the child lock off.
 
@@ -895,7 +919,7 @@ Turn the child lock off.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier._fan_set_delay_off`
+#### Service `xiaomi_miio_airpurifier_y.fan_set_delay_off`
 
 Set the scheduled turn off time. Supported values are 0, 60, 120, 180, 240, 300, 360, 420, 480 minutes. When 0 is passed, delay_off is disabled.
 
@@ -904,7 +928,7 @@ Set the scheduled turn off time. Supported values are 0, 60, 120, 180, 240, 300,
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                                                                       |
 | `delay_off_countdown`     |       no | Time in minutes. Valid values are `0`, `60`, `120`, `180`, `240`, `300`, `240`, `300`, `360`, `420`, `480` minutes.  |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_led_brightness` (Air Purifier Pro excluded)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_led_brightness` (Air Purifier Pro excluded)
 
 Set the led brightness. Supported values are 0 (Bright), 1 (Dim), 2 (Off).
 
@@ -913,7 +937,7 @@ Set the led brightness. Supported values are 0 (Bright), 1 (Dim), 2 (Off).
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 | `brightness`              |       no | Brightness, between 0 and 2.                            |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_favorite_level` (Air Purifier only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_favorite_level` (Air Purifier only)
 
 Set the favorite level of the operation mode "favorite".
 
@@ -922,7 +946,7 @@ Set the favorite level of the operation mode "favorite".
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 | `level`                   |       no | Level, between 0 and 16.                                |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_auto_detect_on` (Air Purifier Pro only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_auto_detect_on` (Air Purifier Pro only)
 
 Turn the auto detect on.
 
@@ -930,7 +954,7 @@ Turn the auto detect on.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_auto_detect_off` (Air Purifier Pro only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_auto_detect_off` (Air Purifier Pro only)
 
 Turn the auto detect off.
 
@@ -938,7 +962,7 @@ Turn the auto detect off.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_learn_mode_on` (Air Purifier 2 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_learn_mode_on` (Air Purifier 2 only)
 
 Turn the learn mode on.
 
@@ -946,7 +970,7 @@ Turn the learn mode on.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_learn_mode_off` (Air Purifier 2 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_learn_mode_off` (Air Purifier 2 only)
 
 Turn the learn mode off.
 
@@ -954,7 +978,7 @@ Turn the learn mode off.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_volume` (Air Purifier Pro only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_volume` (Air Purifier Pro only)
 
 Set the sound volume.
 
@@ -963,7 +987,7 @@ Set the sound volume.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 | `volume`                  |       no | Volume, between 0 and 100.                              |
 
-#### Service `xiaomi_miio_airpurifier.fan_reset_filter` (Air Purifier 2 and Air Fresh only)
+#### Service `xiaomi_miio_airpurifier_y.fan_reset_filter` (Air Purifier 2 and Air Fresh only)
 
 Reset the filter lifetime and usage.
 
@@ -971,7 +995,7 @@ Reset the filter lifetime and usage.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_extra_features` (Air Purifier and Air Fresh only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_extra_features` (Air Purifier and Air Fresh only)
 
 Set the extra features.
 
@@ -980,7 +1004,7 @@ Set the extra features.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 | `features`                |       no | Integer, known values are 0 and 1.                      |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_target_humidity` (Air Humidifier only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_target_humidity` (Air Humidifier only)
 
 Set the target humidity.
 
@@ -989,7 +1013,7 @@ Set the target humidity.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                  |
 | `humidity`                |       no | Target humidity. The allowed values varies by model.            |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_dry_on` (Air Humidifier CA only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_dry_on` (Air Humidifier CA only)
 
 Turn the dry mode on.
 
@@ -997,7 +1021,7 @@ Turn the dry mode on.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_dry_off` (Air Humidifier CA only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_dry_off` (Air Humidifier CA only)
 
 Turn the dry mode off.
 
@@ -1023,7 +1047,7 @@ Rotates the fan 5 degrees to the left/right.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 | `direction`               |       no | Rotate the fan 5 degrees. Valid values are `left` and `right`.       |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_oscillation_angle` (Pedestal Fan only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_oscillation_angle` (Pedestal Fan only)
 
 Set the oscillation angle. Supported values are 30, 60, 90 and 120 degrees.
 
@@ -1032,7 +1056,7 @@ Set the oscillation angle. Supported values are 30, 60, 90 and 120 degrees.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 | `angle`                   |       no | Angle in degrees. Valid values are `30`, `60`, `90` and `120`.       |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_natural_mode_on` (Pedestal Fan only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_natural_mode_on` (Pedestal Fan only)
 
 Turn the natural mode on.
 
@@ -1040,7 +1064,7 @@ Turn the natural mode on.
 |---------------------------|----------|----------------------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_natural_mode_off` (Pedestal Fan only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_natural_mode_off` (Pedestal Fan only)
 
 Turn the natural mode off.
 
@@ -1048,7 +1072,7 @@ Turn the natural mode off.
 |---------------------------|----------|----------------------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 
-### Service `xiaomi_miio_airpurifier.fan_set_motor_speed` (Air Humidifier CA4)
+### Service `xiaomi_miio_airpurifier_y.fan_set_motor_speed` (Air Humidifier CA4)
 
 Set motor speed RPM.
 
@@ -1057,7 +1081,7 @@ Set motor speed RPM.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 | `motor_speed`             |       no | Motor speed RPM. Allowed values are between 200 and 2000             |
 
-### Service `xiaomi_miio_airpurifier.fan_set_clean_mode_on` (Air Humidifier CA4)
+### Service `xiaomi_miio_airpurifier_y.fan_set_clean_mode_on` (Air Humidifier CA4)
 
 Turn the clean mode on.
 
@@ -1065,7 +1089,7 @@ Turn the clean mode on.
 |---------------------------|----------|----------------------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 
-### Service `xiaomi_miio_airpurifier.fan_set_clean_mode_off` (Air Humidifier CA4)
+### Service `xiaomi_miio_airpurifier_y.fan_set_clean_mode_off` (Air Humidifier CA4)
 
 Turn the clean mode off.
 
@@ -1073,7 +1097,7 @@ Turn the clean mode off.
 |---------------------------|----------|----------------------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_fan_level` (Air Purifier 3H only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_fan_level` (Air Purifier 3H only)
 
 Set the level when on fan mode.
 
@@ -1082,7 +1106,7 @@ Set the level when on fan mode.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 | `level`                   |       no | Valid values are `1`, `2` and `3`.                                   |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_ptc_on` (Air Fresh VA4 and T2017 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_ptc_on` (Air Fresh VA4 and T2017 only)
 
 Turn the ptc on.
 
@@ -1090,7 +1114,7 @@ Turn the ptc on.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_ptc_off` (Air Fresh VA4 and T2017 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_ptc_off` (Air Fresh VA4 and T2017 only)
 
 Turn the ptc off.
 
@@ -1098,7 +1122,7 @@ Turn the ptc off.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_favorite_speed` (Air Fresh T2017 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_favorite_speed` (Air Fresh T2017 only)
 
 Set the favorite speed.
 
@@ -1107,7 +1131,7 @@ Set the favorite speed.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 | `speed`                   |       no | Volume, between 60 and 300.                                          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_ptc_level` (Air Fresh T2017 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_ptc_level` (Air Fresh T2017 only)
 
 Set the ptc level.
 
@@ -1116,7 +1140,7 @@ Set the ptc level.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 | `level`                   |       no | PTC level. Valid values are `Low`, `Medium`, `High`.                 |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_display_orientation` (Air Fresh T2017 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_display_orientation` (Air Fresh T2017 only)
 
 Set the display orientation.
 
@@ -1125,7 +1149,7 @@ Set the display orientation.
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.                       |
 | `display_orientation`             |       no | Display orientation. Valid values are `Portrait`, `LandscapeLeft` and `LandscapeRight`.  |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_display_on` (Air Fresh T2017 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_display_on` (Air Fresh T2017 only)
 
 Turn the display on.
 
@@ -1133,7 +1157,7 @@ Turn the display on.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_display_off` (Air Fresh T2017 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_display_off` (Air Fresh T2017 only)
 
 Turn the display off.
 
@@ -1141,7 +1165,7 @@ Turn the display off.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_wet_protection_on` (deerma.humidifier.jsq1 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_wet_protection_on` (deerma.humidifier.jsq1 only)
 
 Turn the wet protection on.
 
@@ -1149,7 +1173,7 @@ Turn the wet protection on.
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
 
-#### Service `xiaomi_miio_airpurifier.fan_set_wet_protection_off` (deerma.humidifier.jsq1 only)
+#### Service `xiaomi_miio_airpurifier_y.fan_set_wet_protection_off` (deerma.humidifier.jsq1 only)
 
 Turn the wet protection off.
 
