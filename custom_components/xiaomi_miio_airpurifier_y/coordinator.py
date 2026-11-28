@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from functools import partial
 import logging
@@ -31,11 +32,12 @@ from miio import (  # pylint: disable=import-error
     FanP5,
 )
 
-from .const import DOMAIN, get_manufacturer
+from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, get_manufacturer
 
 _LOGGER = logging.getLogger(__name__)
 
-SCAN_INTERVAL = timedelta(seconds=30)
+SCAN_INTERVAL = timedelta(seconds=DEFAULT_SCAN_INTERVAL)
+COMMAND_REFRESH_DELAY = 1.5
 
 PURIFIER_MIOT_MODELS = {
     "zhimi.airpurifier.ma4",
@@ -128,18 +130,20 @@ class XiaomiMiioCoordinator(DataUpdateCoordinator[Any]):
         unique_id: str,
         firmware_version: str | None = None,
         hardware_version: str | None = None,
+        scan_interval: int = DEFAULT_SCAN_INTERVAL,
     ) -> None:
         """Initialize the coordinator."""
         super().__init__(
             hass,
             _LOGGER,
             name=f"{DOMAIN}_{name}",
-            update_interval=SCAN_INTERVAL,
+            update_interval=timedelta(seconds=scan_interval),
         )
         self.device = device
         self.model = model
         self.device_name = name
         self.unique_id = unique_id
+        self._delayed_refresh_task: asyncio.Task[None] | None = None
         self.device_info = DeviceInfo(
             identifiers={(DOMAIN, unique_id)},
             manufacturer=get_manufacturer(model),
@@ -159,18 +163,47 @@ class XiaomiMiioCoordinator(DataUpdateCoordinator[Any]):
         _LOGGER.debug("Coordinator fetched new state for %s: %s", self.model, state)
         return state
 
+    def async_schedule_refresh(self, delay: float = COMMAND_REFRESH_DELAY) -> None:
+        """Schedule a debounced coordinator refresh after the device commits a change."""
+        if (
+            self._delayed_refresh_task is not None
+            and not self._delayed_refresh_task.done()
+        ):
+            self._delayed_refresh_task.cancel()
+
+        async def _delayed() -> None:
+            await asyncio.sleep(delay)
+            await self.async_request_refresh()
+
+        self._delayed_refresh_task = self.hass.async_create_task(_delayed())
+
+    def async_cancel_delayed_refresh(self) -> None:
+        """Cancel any pending delayed refresh."""
+        if (
+            self._delayed_refresh_task is not None
+            and not self._delayed_refresh_task.done()
+        ):
+            self._delayed_refresh_task.cancel()
+            self._delayed_refresh_task = None
+
     async def async_send_command(
-        self, mask_error: str, func: Any, *args: Any, **kwargs: Any
+        self,
+        mask_error: str,
+        func: Any,
+        *args: Any,
+        delay_refresh: float = COMMAND_REFRESH_DELAY,
+        **kwargs: Any,
     ) -> bool:
-        """Send a command to the device and refresh all entities."""
+        """Send a command to the device and schedule a refresh."""
         try:
             result = await self.hass.async_add_executor_job(
                 partial(func, *args, **kwargs)
             )
         except DeviceException as exc:
             _LOGGER.error(mask_error, exc)
+            await self.async_request_refresh()
             return False
 
         _LOGGER.debug("Response received from miio device: %s", result)
-        await self.async_request_refresh()
+        self.async_schedule_refresh(delay=delay_refresh)
         return True

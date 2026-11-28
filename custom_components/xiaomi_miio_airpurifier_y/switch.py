@@ -149,12 +149,20 @@ class XiaomiMiioSwitch(CoordinatorEntity[XiaomiMiioCoordinator], SwitchEntity):
         self.entity_description = description
         self._attr = attr
         self._setter = setter
+        self._optimistic_state: bool | None = None
         self._attr_unique_id = f"{coordinator.unique_id}_{description.key}"
         self._attr_device_info = coordinator.device_info
+
+    def _handle_coordinator_update(self) -> None:
+        """Clear optimistic state when fresh device state arrives."""
+        self._optimistic_state = None
+        super()._handle_coordinator_update()
 
     @property
     def is_on(self) -> bool | None:
         """Return true if switch is on."""
+        if self._optimistic_state is not None:
+            return self._optimistic_state
         if self.coordinator.data is None:
             return None
         val = getattr(self.coordinator.data, self._attr, None)
@@ -162,16 +170,26 @@ class XiaomiMiioSwitch(CoordinatorEntity[XiaomiMiioCoordinator], SwitchEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""
-        await self.coordinator.async_send_command(
+        self._optimistic_state = True
+        self.async_write_ha_state()
+        ok = await self.coordinator.async_send_command(
             f"Turning {self.entity_description.key} on failed: %s",
             getattr(self.coordinator.device, self._setter),
             True,
         )
+        if not ok:
+            self._optimistic_state = None
+            self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
-        await self.coordinator.async_send_command(
+        self._optimistic_state = False
+        self.async_write_ha_state()
+        ok = await self.coordinator.async_send_command(
             f"Turning {self.entity_description.key} off failed: %s",
             getattr(self.coordinator.device, self._setter),
             False,
         )
+        if not ok:
+            self._optimistic_state = None
+            self.async_write_ha_state()

@@ -59,13 +59,21 @@ class XiaomiMiioLedBrightnessSelect(
         """Initialize the LED brightness select entity."""
         super().__init__(coordinator)
         self._enum_cls = enum_cls
+        self._optimistic_option: str | None = None
         self._attr_options = [member.name for member in enum_cls]
         self._attr_unique_id = f"{coordinator.unique_id}_led_brightness"
         self._attr_device_info = coordinator.device_info
 
+    def _handle_coordinator_update(self) -> None:
+        """Clear optimistic option when fresh device state arrives."""
+        self._optimistic_option = None
+        super()._handle_coordinator_update()
+
     @property
     def current_option(self) -> str | None:
         """Return the current LED brightness option."""
+        if self._optimistic_option is not None:
+            return self._optimistic_option
         if self.coordinator.data is None:
             return None
         val = getattr(self.coordinator.data, "led_brightness", None)
@@ -75,8 +83,13 @@ class XiaomiMiioLedBrightnessSelect(
 
     async def async_select_option(self, option: str) -> None:
         """Set a new LED brightness option."""
-        await self.coordinator.async_send_command(
+        self._optimistic_option = option
+        self.async_write_ha_state()
+        ok = await self.coordinator.async_send_command(
             "Setting LED brightness failed: %s",
             self.coordinator.device.set_led_brightness,
             self._enum_cls[option],
         )
+        if not ok:
+            self._optimistic_option = None
+            self.async_write_ha_state()

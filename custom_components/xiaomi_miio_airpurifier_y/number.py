@@ -117,12 +117,20 @@ class XiaomiMiioNumber(CoordinatorEntity[XiaomiMiioCoordinator], NumberEntity):
         """Initialize the number entity."""
         super().__init__(coordinator)
         self.entity_description = description
+        self._optimistic_value: float | None = None
         self._attr_unique_id = f"{coordinator.unique_id}_{description.key}"
         self._attr_device_info = coordinator.device_info
+
+    def _handle_coordinator_update(self) -> None:
+        """Clear optimistic value when fresh device state arrives."""
+        self._optimistic_value = None
+        super()._handle_coordinator_update()
 
     @property
     def native_value(self) -> float | None:
         """Return the current numeric value."""
+        if self._optimistic_value is not None:
+            return self._optimistic_value
         if self.coordinator.data is None:
             return None
         val = getattr(self.coordinator.data, self.entity_description.attr, None)
@@ -130,8 +138,13 @@ class XiaomiMiioNumber(CoordinatorEntity[XiaomiMiioCoordinator], NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Set a new numeric value."""
-        await self.coordinator.async_send_command(
+        self._optimistic_value = float(value)
+        self.async_write_ha_state()
+        ok = await self.coordinator.async_send_command(
             f"Setting {self.entity_description.key} failed: %s",
             getattr(self.coordinator.device, self.entity_description.setter),
             int(value),
         )
+        if not ok:
+            self._optimistic_value = None
+            self.async_write_ha_state()

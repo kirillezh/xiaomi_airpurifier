@@ -516,15 +516,32 @@ class XiaomiHumidifierEntity(HumidifierEntity):
         except DeviceException as exc:
             _LOGGER.error(mask_error, exc)
             self._available = False
+            if self._coordinator is not None:
+                await self._coordinator.async_request_refresh()
             return False
 
         _LOGGER.debug("Response received from miio device: %s", result)
 
         if self._coordinator is not None:
-            await self._coordinator.async_request_refresh()
+            self._coordinator.async_schedule_refresh()
             return True
 
         return bool(result == SUCCESS)
+
+    async def _async_set_mode_enum(self, mode_enum: Enum) -> None:
+        """Optimistically update mode and send it to the device."""
+        prev_mode = self._state_attrs.get(ATTR_MODE)
+        self._state_attrs[ATTR_MODE] = mode_enum.value
+        self.async_write_ha_state()
+
+        result = await self._try_command(
+            "Setting mode of the miio device failed.",
+            self._device.set_mode,
+            mode_enum,
+        )
+        if not result:
+            self._state_attrs[ATTR_MODE] = prev_mode
+            self.async_write_ha_state()
 
     async def async_update(self) -> None:
         """Fetch state from the device."""
@@ -552,32 +569,49 @@ class XiaomiHumidifierEntity(HumidifierEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the humidifier on."""
+        prev_state = self._state
+        self._state = True
+        self.async_write_ha_state()
+
         result = await self._try_command(
             "Turning the miio device on failed.", self._device.on
         )
         if result:
-            self._state = True
             self._skip_update = True
+        else:
+            self._state = prev_state
+            self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the humidifier off."""
+        prev_state = self._state
+        self._state = False
+        self.async_write_ha_state()
+
         result = await self._try_command(
             "Turning the miio device off failed.", self._device.off
         )
         if result:
-            self._state = False
             self._skip_update = True
+        else:
+            self._state = prev_state
+            self.async_write_ha_state()
 
     async def async_set_humidity(self, humidity: int) -> None:
-        """Set new target humidity."""
+        """Set new target humidity with immediate optimistic UI update."""
         target = max(self.min_humidity, min(self.max_humidity, int(humidity)))
+        prev_target = self._state_attrs.get(ATTR_TARGET_HUMIDITY)
+        self._state_attrs[ATTR_TARGET_HUMIDITY] = target
+        self.async_write_ha_state()
+
         result = await self._try_command(
             "Setting the target humidity of the miio device failed.",
             self._device.set_target_humidity,
             target,
         )
-        if result:
-            self._state_attrs[ATTR_TARGET_HUMIDITY] = target
+        if not result:
+            self._state_attrs[ATTR_TARGET_HUMIDITY] = prev_target
+            self.async_write_ha_state()
 
 
 class XiaomiAirHumidifierEntity(XiaomiHumidifierEntity):
@@ -628,11 +662,7 @@ class XiaomiAirHumidifierEntity(XiaomiHumidifierEntity):
     async def async_set_mode(self, mode: str) -> None:
         """Set new mode."""
         _LOGGER.debug("Setting the mode to: %s", mode)
-        await self._try_command(
-            "Setting mode of the miio device failed.",
-            self._device.set_mode,
-            AirhumidifierOperationMode[mode.title()],
-        )
+        await self._async_set_mode_enum(AirhumidifierOperationMode[mode.title()])
 
     async def async_set_humidity(self, humidity: int) -> None:
         """Set new target humidity rounded to steps of 10."""
@@ -671,11 +701,7 @@ class XiaomiAirHumidifierMiotEntity(XiaomiHumidifierEntity):
     async def async_set_mode(self, mode: str) -> None:
         """Set new mode."""
         _LOGGER.debug("Setting the mode to: %s", mode)
-        await self._try_command(
-            "Setting mode of the miio device failed.",
-            self._device.set_mode,
-            AirhumidifierMiotOperationMode[mode.title()],
-        )
+        await self._async_set_mode_enum(AirhumidifierMiotOperationMode[mode.title()])
 
 
 class XiaomiAirHumidifierMjjsqEntity(XiaomiHumidifierEntity):
@@ -723,11 +749,7 @@ class XiaomiAirHumidifierMjjsqEntity(XiaomiHumidifierEntity):
     async def async_set_mode(self, mode: str) -> None:
         """Set new mode."""
         _LOGGER.debug("Setting the mode to: %s", mode)
-        await self._try_command(
-            "Setting mode of the miio device failed.",
-            self._device.set_mode,
-            AirhumidifierMjjsqOperationMode[mode],
-        )
+        await self._async_set_mode_enum(AirhumidifierMjjsqOperationMode[mode])
 
 
 class XiaomiAirHumidifierJsqsEntity(XiaomiHumidifierEntity):
@@ -768,11 +790,7 @@ class XiaomiAirHumidifierJsqsEntity(XiaomiHumidifierEntity):
     async def async_set_mode(self, mode: str) -> None:
         """Set new mode."""
         _LOGGER.debug("Setting the mode to: %s", mode)
-        await self._try_command(
-            "Setting mode of the miio device failed.",
-            self._device.set_mode,
-            AirhumidifierJsqsOperationMode[mode.title()],
-        )
+        await self._async_set_mode_enum(AirhumidifierJsqsOperationMode[mode.title()])
 
 
 class XiaomiAirHumidifierJsqEntity(XiaomiHumidifierEntity):
@@ -806,11 +824,7 @@ class XiaomiAirHumidifierJsqEntity(XiaomiHumidifierEntity):
     async def async_set_mode(self, mode: str) -> None:
         """Set new mode."""
         _LOGGER.debug("Setting the mode to: %s", mode)
-        await self._try_command(
-            "Setting mode of the miio device failed.",
-            self._device.set_mode,
-            AirhumidifierJsqOperationMode[mode.title()],
-        )
+        await self._async_set_mode_enum(AirhumidifierJsqOperationMode[mode.title()])
 
     async def async_set_humidity(self, humidity: int) -> None:
         """Target humidity is not supported by this model."""
@@ -852,11 +866,7 @@ class XiaomiAirDehumidifierEntity(XiaomiHumidifierEntity):
     async def async_set_mode(self, mode: str) -> None:
         """Set new mode."""
         _LOGGER.debug("Setting the mode to: %s", mode)
-        await self._try_command(
-            "Setting mode of the miio device failed.",
-            self._device.set_mode,
-            AirdehumidifierOperationMode[mode],
-        )
+        await self._async_set_mode_enum(AirdehumidifierOperationMode[mode])
 
     async def async_set_humidity(self, humidity: int) -> None:
         """Set new target humidity rounded to steps of 10."""

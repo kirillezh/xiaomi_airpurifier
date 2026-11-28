@@ -6,11 +6,13 @@ DOMAIN = "xiaomi_miio_airpurifier_y"
 
 CONF_MODEL = "model"
 CONF_RETRIES = "retries"
+CONF_SCAN_INTERVAL = "scan_interval"
 CONF_FIRMWARE_VERSION = "firmware_version"
 CONF_HARDWARE_VERSION = "hardware_version"
 
 DEFAULT_NAME = "Xiaomi Miio Device"
 DEFAULT_RETRIES = 20
+DEFAULT_SCAN_INTERVAL = 10
 
 HUMIDIFIER_MODELS = (
     "zhimi.humidifier.v1",

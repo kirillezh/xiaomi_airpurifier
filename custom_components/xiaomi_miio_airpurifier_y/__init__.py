@@ -15,6 +15,8 @@ from .const import (
     CONF_FIRMWARE_VERSION,
     CONF_HARDWARE_VERSION,
     CONF_MODEL,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     get_model_name,
     get_platforms_for_model,
@@ -54,6 +56,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _LOGGER.error("Unsupported device model: %s", ex)
         return False
 
+    scan_interval: int = int(config.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+
     coordinator = XiaomiMiioCoordinator(
         hass=hass,
         device=device,
@@ -62,6 +66,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         unique_id=unique_id,
         firmware_version=fw_version,
         hardware_version=hw_version,
+        scan_interval=scan_interval,
     )
     await coordinator.async_config_entry_first_refresh()
 
@@ -87,6 +92,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     unload_ok = await hass.config_entries.async_unload_platforms(entry, platforms)
     if unload_ok and entry_data:
+        coordinator = entry_data.get("coordinator")
+        if coordinator is not None:
+            coordinator.async_cancel_delayed_refresh()
         host = entry_data.get("host")
         for data_key in (
             f"fan.{DOMAIN}",

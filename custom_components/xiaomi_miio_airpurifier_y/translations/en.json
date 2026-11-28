@@ -132,6 +132,7 @@
         "data": {
           "host": "Host",
           "name": "Name",
+          "scan_interval": "Update interval (seconds)",
           "token": "API Token"
         },
         "description": "Update device settings. Changes apply immediately without restarting Home Assistant.",

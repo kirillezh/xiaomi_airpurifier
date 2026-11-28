@@ -20,6 +20,8 @@ from .const import (
     CONF_FIRMWARE_VERSION,
     CONF_HARDWARE_VERSION,
     CONF_MODEL,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     get_model_name,
     is_supported_model,
@@ -114,6 +116,7 @@ class XiaomiAirPurifierOptionsFlow(OptionsFlow):
             host = user_input[CONF_HOST].strip()
             token = user_input[CONF_TOKEN].strip()
             name = user_input[CONF_NAME].strip() or current.get(CONF_MODEL, host)
+            scan_interval = int(user_input[CONF_SCAN_INTERVAL])
 
             if len(token) != 32:
                 errors[CONF_TOKEN] = "invalid_token"
@@ -124,6 +127,7 @@ class XiaomiAirPurifierOptionsFlow(OptionsFlow):
                         CONF_HOST: host,
                         CONF_TOKEN: token,
                         CONF_NAME: name,
+                        CONF_SCAN_INTERVAL: scan_interval,
                     },
                 )
 
@@ -135,6 +139,10 @@ class XiaomiAirPurifierOptionsFlow(OptionsFlow):
                     CONF_NAME,
                     default=current.get(CONF_NAME, current.get(CONF_MODEL, "")),
                 ): str,
+                vol.Required(
+                    CONF_SCAN_INTERVAL,
+                    default=current.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                ): vol.All(vol.Coerce(int), vol.Range(min=5, max=300)),
             }
         )
 
