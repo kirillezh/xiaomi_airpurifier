@@ -95,22 +95,18 @@ class XiaomiAirPurifierConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Get the options flow for this handler."""
-        return XiaomiAirPurifierOptionsFlow(config_entry)
+        return XiaomiAirPurifierOptionsFlow()
 
 
 class XiaomiAirPurifierOptionsFlow(OptionsFlow):
     """Handle options flow for Xiaomi Mi Air Purifier (by Y')."""
-
-    def __init__(self, config_entry: ConfigEntry) -> None:
-        """Initialize options flow."""
-        self._config_entry = config_entry
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Manage the options without requiring a restart."""
         errors: dict[str, str] = {}
-        current = {**self._config_entry.data, **self._config_entry.options}
+        current = {**self.config_entry.data, **self.config_entry.options}
 
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
@@ -121,15 +117,28 @@ class XiaomiAirPurifierOptionsFlow(OptionsFlow):
             if len(token) != 32:
                 errors[CONF_TOKEN] = "invalid_token"
             else:
-                return self.async_create_entry(
-                    title="",
-                    data={
-                        CONF_HOST: host,
-                        CONF_TOKEN: token,
-                        CONF_NAME: name,
-                        CONF_SCAN_INTERVAL: scan_interval,
-                    },
-                )
+                if host != current.get(CONF_HOST) or token != current.get(CONF_TOKEN):
+                    try:
+                        miio_device = Device(host, token)
+                        await self.hass.async_add_executor_job(miio_device.info)
+                    except DeviceException as ex:
+                        _LOGGER.debug("Failed to connect to %s: %s", host, ex)
+                        errors["base"] = "cannot_connect"
+
+                if not errors:
+                    if name != self.config_entry.title:
+                        self.hass.config_entries.async_update_entry(
+                            self.config_entry, title=name
+                        )
+                    return self.async_create_entry(
+                        title="",
+                        data={
+                            CONF_HOST: host,
+                            CONF_TOKEN: token,
+                            CONF_NAME: name,
+                            CONF_SCAN_INTERVAL: scan_interval,
+                        },
+                    )
 
         options_schema = vol.Schema(
             {

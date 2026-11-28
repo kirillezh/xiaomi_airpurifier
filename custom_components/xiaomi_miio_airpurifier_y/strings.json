@@ -125,6 +125,7 @@
   },
   "options": {
     "error": {
+      "cannot_connect": "Failed to connect to the device. Check the host IP and token.",
       "invalid_token": "Token must be a 32-character hexadecimal string."
     },
     "step": {

@@ -6,6 +6,7 @@ import asyncio
 from datetime import timedelta
 from functools import partial
 import logging
+import time
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -38,6 +39,7 @@ _LOGGER = logging.getLogger(__name__)
 
 SCAN_INTERVAL = timedelta(seconds=DEFAULT_SCAN_INTERVAL)
 COMMAND_REFRESH_DELAY = 1.5
+MAX_CONSECUTIVE_FAILURES = 3
 
 PURIFIER_MIOT_MODELS = {
     "zhimi.airpurifier.ma4",
@@ -143,7 +145,10 @@ class XiaomiMiioCoordinator(DataUpdateCoordinator[Any]):
         self.model = model
         self.device_name = name
         self.unique_id = unique_id
+        self._lock = asyncio.Lock()
         self._delayed_refresh_task: asyncio.Task[None] | None = None
+        self._consecutive_failures = 0
+        self._suppress_poll_until = 0.0
         self.device_info = DeviceInfo(
             identifiers={(DOMAIN, unique_id)},
             manufacturer=get_manufacturer(model),
@@ -154,17 +159,38 @@ class XiaomiMiioCoordinator(DataUpdateCoordinator[Any]):
         )
 
     async def _async_update_data(self) -> Any:
-        """Fetch latest status from the Miio device."""
-        try:
-            state = await self.hass.async_add_executor_job(self.device.status)
-        except DeviceException as ex:
-            raise UpdateFailed(f"Error communicating with {self.model}: {ex}") from ex
+        """Fetch latest status from the Miio device with lock and UDP glitch tolerance."""
+        if self.data is not None and time.monotonic() < self._suppress_poll_until:
+            return self.data
 
+        async with self._lock:
+            try:
+                state = await self.hass.async_add_executor_job(self.device.status)
+            except DeviceException as ex:
+                self._consecutive_failures += 1
+                if (
+                    self.data is not None
+                    and self._consecutive_failures < MAX_CONSECUTIVE_FAILURES
+                ):
+                    _LOGGER.debug(
+                        "Transient error polling %s (%s/%s): %s",
+                        self.model,
+                        self._consecutive_failures,
+                        MAX_CONSECUTIVE_FAILURES,
+                        ex,
+                    )
+                    return self.data
+                raise UpdateFailed(
+                    f"Error communicating with {self.model}: {ex}"
+                ) from ex
+
+        self._consecutive_failures = 0
         _LOGGER.debug("Coordinator fetched new state for %s: %s", self.model, state)
         return state
 
     def async_schedule_refresh(self, delay: float = COMMAND_REFRESH_DELAY) -> None:
         """Schedule a debounced coordinator refresh after the device commits a change."""
+        self._suppress_poll_until = time.monotonic() + delay
         if (
             self._delayed_refresh_task is not None
             and not self._delayed_refresh_task.done()
@@ -173,6 +199,7 @@ class XiaomiMiioCoordinator(DataUpdateCoordinator[Any]):
 
         async def _delayed() -> None:
             await asyncio.sleep(delay)
+            self._suppress_poll_until = 0.0
             await self.async_request_refresh()
 
         self._delayed_refresh_task = self.hass.async_create_task(_delayed())
@@ -194,15 +221,17 @@ class XiaomiMiioCoordinator(DataUpdateCoordinator[Any]):
         delay_refresh: float = COMMAND_REFRESH_DELAY,
         **kwargs: Any,
     ) -> bool:
-        """Send a command to the device and schedule a refresh."""
-        try:
-            result = await self.hass.async_add_executor_job(
-                partial(func, *args, **kwargs)
-            )
-        except DeviceException as exc:
-            _LOGGER.error(mask_error, exc)
-            await self.async_request_refresh()
-            return False
+        """Send a serialized command to the device and schedule a debounced refresh."""
+        self._suppress_poll_until = time.monotonic() + delay_refresh
+        async with self._lock:
+            try:
+                result = await self.hass.async_add_executor_job(
+                    partial(func, *args, **kwargs)
+                )
+            except DeviceException as exc:
+                _LOGGER.error(mask_error, exc)
+                self._suppress_poll_until = 0.0
+                return False
 
         _LOGGER.debug("Response received from miio device: %s", result)
         self.async_schedule_refresh(delay=delay_refresh)

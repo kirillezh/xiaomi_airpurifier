@@ -1203,6 +1203,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         discovery_info={
             "unique_id": coordinator.unique_id,
             "device_info": coordinator.device_info,
+            "coordinator": coordinator,
         },
     )
 
@@ -1321,13 +1322,19 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
     device_info = (
         discovery_info.get("device_info") if isinstance(discovery_info, dict) else None
     )
+    coordinator = (
+        discovery_info.get("coordinator") if isinstance(discovery_info, dict) else None
+    )
     if device_info is not None:
         device._attr_has_entity_name = True
         device._attr_device_info = device_info
         device._name = None
+    if coordinator is not None:
+        device._coordinator = coordinator
+        device._device = coordinator.device
 
     hass.data[DATA_KEY][host] = device
-    async_add_entities([device], update_before_add=True)
+    async_add_entities([device], update_before_add=coordinator is None)
 
     async def async_service_handler(service):
         """Map services to methods on XiaomiAirPurifier."""
@@ -1381,6 +1388,38 @@ class XiaomiGenericDevice(FanEntity):
         self._state_attrs = {ATTR_MODEL: self._model}
         self._device_features = FEATURE_SET_CHILD_LOCK
         self._skip_update = False
+        self._coordinator = None
+
+    def _apply_coordinator_state(self, state):
+        """Apply coordinator status data to this entity."""
+        if state is None:
+            self._available = False
+            return
+        self._available = True
+        self._state = state.is_on
+        available_attrs = getattr(self, "_available_attributes", None)
+        if available_attrs:
+            self._state_attrs.update(
+                {
+                    key: self._extract_value_from_attribute(state, value)
+                    for key, value in available_attrs.items()
+                }
+            )
+
+    async def async_added_to_hass(self):
+        """Subscribe to coordinator updates when managed by a coordinator."""
+        await super().async_added_to_hass()
+        if self._coordinator is not None:
+            self._apply_coordinator_state(self._coordinator.data)
+            self.async_on_remove(
+                self._coordinator.async_add_listener(self._handle_coordinator_update)
+            )
+
+    def _handle_coordinator_update(self):
+        """Handle updated data from the coordinator."""
+        if self._coordinator is not None:
+            self._apply_coordinator_state(self._coordinator.data)
+        self.async_write_ha_state()
 
     @property
     def supported_features(self):
@@ -1393,8 +1432,8 @@ class XiaomiGenericDevice(FanEntity):
 
     @property
     def should_poll(self):
-        """Poll the device."""
-        return True
+        """Poll the device only when not managed by a coordinator."""
+        return self._coordinator is None
 
     @property
     def unique_id(self):
@@ -1409,6 +1448,8 @@ class XiaomiGenericDevice(FanEntity):
     @property
     def available(self):
         """Return true when state is known."""
+        if self._coordinator is not None:
+            return bool(self._coordinator.last_update_success and self._available)
         return self._available
 
     @property
@@ -1431,6 +1472,10 @@ class XiaomiGenericDevice(FanEntity):
 
     async def _try_command(self, mask_error, func, *args, **kwargs):
         """Call a miio device command handling error messages."""
+        if self._coordinator is not None:
+            return await self._coordinator.async_send_command(
+                mask_error, func, *args, **kwargs
+            )
         try:
             result = await self.hass.async_add_executor_job(
                 partial(func, *args, **kwargs)
